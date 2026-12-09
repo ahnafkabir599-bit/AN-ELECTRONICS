@@ -78,6 +78,14 @@
       text-decoration: underline;
     }
 
+    .error-msg {
+      color: #e74c3c;
+      font-size: 13px;
+      margin-bottom: 14px;
+      text-align: center;
+      display: none;
+    }
+
     .btn {
       width: 100%;
       padding: 12px;
@@ -117,21 +125,23 @@
   <div class="card">
     <h2>Welcome Back</h2>
 
-    <form action="home.html" method="GET">
+    <form id="loginForm" action="home.html" method="GET">
       <div class="input-box">
-        <input type="email" name="email" placeholder="Email Address" required>
+        <input type="email" id="loginEmail" name="email" placeholder="Email Address" required>
       </div>
 
       <div class="input-box">
-        <input type="password" name="password" placeholder="Password" required>
+        <input type="password" id="loginPassword" name="password" placeholder="Password" required>
       </div>
 
       <div class="options">
         <label>
-          <input type="checkbox" name="remember"> Remember me
+          <input type="checkbox" id="rememberMe" name="remember"> Remember me
         </label>
         <a href="forgot-password.html">Forgot Password?</a>
       </div>
+
+      <p id="loginError" class="error-msg">No account found or wrong password. Please register first.</p>
 
       <button type="submit" class="btn">Login</button>
 
@@ -141,6 +151,36 @@
       </div>
     </form>
   </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginError = document.getElementById('loginError');
+
+    loginForm.addEventListener('submit', (e) => {
+      const emailInput = loginEmail.value.trim().toLowerCase();
+      const passwordInput = loginPassword.value;
+      const users = JSON.parse(localStorage.getItem('anElectronicsUsers') || '[]');
+
+      const matchedUser = users.find(
+        (u) => u.email === emailInput && u.password === passwordInput
+      );
+
+      if (!matchedUser) {
+        e.preventDefault();
+        loginError.textContent = 'Account not found or password incorrect. Please register first.';
+        loginError.style.display = 'block';
+        return;
+      }
+
+      loginError.style.display = 'none';
+      localStorage.setItem(
+        'anElectronicsCurrentUser',
+        JSON.stringify({ fullname: matchedUser.fullname, email: matchedUser.email })
+      );
+    });
+  </script>
 
 </body>
 </html>
