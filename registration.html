@@ -103,11 +103,11 @@
 
     <form id="registerForm" action="index.html" method="GET">
       <div class="input-box">
-        <input type="text" name="fullname" placeholder="Full Name" required>
+        <input type="text" id="regName" name="fullname" placeholder="Full Name" required>
       </div>
 
       <div class="input-box">
-        <input type="email" name="email" placeholder="Gmail Address" required>
+        <input type="email" id="regEmail" name="email" placeholder="Gmail Address" required>
       </div>
 
       <div class="input-box">
@@ -131,6 +131,8 @@
 
   <script>
     const regForm = document.getElementById('registerForm');
+    const regName = document.getElementById('regName');
+    const regEmail = document.getElementById('regEmail');
     const regPassword = document.getElementById('regPassword');
     const regConfirm = document.getElementById('regConfirm');
     const regError = document.getElementById('regError');
@@ -138,12 +140,33 @@
     regForm.addEventListener('submit', (e) => {
       if (regPassword.value !== regConfirm.value) {
         e.preventDefault();
+        regError.textContent = 'Passwords do not match!';
         regError.style.display = 'block';
         regConfirm.style.borderColor = '#e74c3c';
-      } else {
-        regError.style.display = 'none';
-        alert('Account created successfully! Please log in.');
+        return;
       }
+
+      regError.style.display = 'none';
+      regConfirm.style.borderColor = '#ccc';
+
+      const emailNormalized = regEmail.value.trim().toLowerCase();
+      const fullNameTrimmed = regName.value.trim();
+      const users = JSON.parse(localStorage.getItem('anElectronicsUsers') || '[]');
+      const existingIndex = users.findIndex((u) => u.email === emailNormalized);
+
+      if (existingIndex !== -1) {
+        users[existingIndex].fullname = fullNameTrimmed;
+        users[existingIndex].password = regPassword.value;
+      } else {
+        users.push({
+          fullname: fullNameTrimmed,
+          email: emailNormalized,
+          password: regPassword.value
+        });
+      }
+
+      localStorage.setItem('anElectronicsUsers', JSON.stringify(users));
+      alert('Account created successfully! Please log in.');
     });
   </script>
 
